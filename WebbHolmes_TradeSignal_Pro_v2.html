@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>WebbHolmes TradeSignal Pro v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #020508;
+  --bg1: #060d12;
+  --bg2: #0b1822;
+  --bg3: #0f2030;
+  --bg4: #142536;
+  --gold: #f0b429;
+  --gold2: #ffd166;
+  --green: #00e676;
+  --red: #ff1744;
+  --blue: #00b4d8;
+  --cyan: #00fff5;
+  --purple: #a855f7;
+  --tp: #e0f50ff5;
+  --text: #ddeeff;
+  --text2: #6a9bbf;
+  --muted: #2a4d63;
+  --border: rgba(0,180,216,0.15);
+  --glow: rgba(0,180,216,0.4);
+  --mono: 'Share Tech Mono', monospace;
+  --ui: 'Rajdhani', sans-serif;
+  --head: 'Orbitron', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg0);color:var(--text);font-family:var(--ui);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,180,216,0.01) 2px,rgba(0,180,216,0.01) 4px);pointer-events:none;z-index:9999}
+
+/* VIEWS */
+.view{display:none;min-height:100vh;flex-direction:column}
+.view.active{display:flex}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg0)}
+::-webkit-scrollbar-thumb{background:var(--muted);border-radius:3px}
+
+/* ── TICKER ── */
+.ticker{background:var(--bg2);border-bottom:1px solid var(--border);overflow:hidden;height:28px;display:flex;align-items:center}
+.ticker-inner{display:flex;gap:0;white-space:nowrap;animation:tickMove 60s linear infinite}
+.ticker-item{padding:0 20px;font-family:var(--mono);font-size:11px;display:flex;gap:8px;align-items:center;border-right:1px solid var(--border)}
+.tick-sym{color:var(--text2);font-weight:700}
+.tick-price{color:var(--text);font-weight:600}
+.tick-chg.up{color:var(--green)}
+.tick-chg.dn{color:var(--red)}
+@keyframes tickMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--bg1);border-bottom:1px solid var(--border);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:200}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--gold),#b87800);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:14px;font-weight:900;color:#000}
+.brand-text .name{font-family:var(--head);font-size:13px;font-weight:700;letter-spacing:1px}
+.brand-text .sub{font-family:var(--mono);font-size:9px;color:var(--gold);letter-spacing:3px}
+.topbar-nav{display:flex;gap:2px}
+.nav-btn{background:transparent;border:1px solid transparent;color:var(--text2);padding:5px 14px;border-radius:5px;cursor:pointer;font-family:var(--ui);font-size:13px;font-weight:600;transition:all .2s;letter-spacing:.5px}
+.nav-btn:hover,.nav-btn.active{border-color:var(--blue);color:var(--blue);background:rgba(0,180,216,.08)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.equity-chip{background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.25);color:var(--green);padding:3px 10px;border-radius:4px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.user-chip{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);padding:4px 10px;border-radius:16px;cursor:pointer}
+.avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#b87800);display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:10px;font-weight:900;color:#000}
+
+/* ── LOGIN ── */
+#view-login{align-items:center;justify-content:center;background:radial-gradient(ellipse at 25% 30%,rgba(0,180,216,.07) 0%,transparent 55%),radial-gradient(ellipse at 75% 70%,rgba(240,180,41,.05) 0%,transparent 50%),var(--bg0)}
+.login-box{width:410px;max-width:95vw}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-icon{width:68px;height:68px;background:linear-gradient(135deg,var(--gold),#b87800);border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:26px;font-weight:900;color:#000;margin:0 auto 14px;box-shadow:0 0 50px rgba(240,180,41,.3)}
+.login-title{font-family:var(--head);font-size:22px;font-weight:900;letter-spacing:2px}
+.login-sub{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:4px;margin-top:5px}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.form-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:22px}
+.ftab{background:transparent;border:none;color:var(--text2);padding:9px 22px;cursor:pointer;font-family:var(--ui);font-size:14px;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.ftab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.fg{margin-bottom:16px}
+.fl{display:block;font-family:var(--mono);font-size:11px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.fi{width:100%;background:var(--bg0);border:1px solid var(--border);color:var(--text);padding:9px 13px;border-radius:7px;font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,180,216,.1)}
+.btn-primary{width:100%;background:linear-gradient(135deg,#006d8f,var(--blue));border:none;color:#fff;padding:11px;border-radius:7px;font-family:var(--ui);font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:opacity .2s,transform .1s}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.btn-gold{background:linear-gradient(135deg,#b87800,var(--gold));color:#000!important}
+.login-hint{text-align:center;margin-top:14px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.lic-note{background:rgba(240,180,41,.07);border:1px solid rgba(240,180,41,.2);border-radius:7px;padding:10px;margin-top:14px;font-size:11px;color:var(--gold);text-align:center;font-family:var(--mono)}
+
+/* ── PAYMENT ── */
+#view-payment{align-items:center;justify-content:center;padding:20px}
+.pay-wrap{width:660px;max-width:100%}
+.pay-hdr{text-align:center;margin-bottom:24px}
+.pay-hdr h2{font-family:var(--head);font-size:22px;font-weight:900}
+.pay-hdr p{color:var(--text2);margin-top:6px;font-size:14px}
+.plan-box{background:var(--bg2);border:2px solid var(--gold);border-radius:14px;padding:24px;margin-bottom:18px;box-shadow:0 0 30px rgba(240,180,41,.08)}
+.plan-badge{background:var(--gold);color:#000;font-size:10px;font-weight:700;padding:2px 10px;border-radius:3px;letter-spacing:1px;display:inline-block;margin-bottom:10px;font-family:var(--mono)}
+.plan-price{font-family:var(--head);font-size:44px;font-weight:900;color:var(--gold)}
+.plan-price sup{font-size:18px;vertical-align:top;margin-top:10px;display:inline-block}
+.plan-feats{list-style:none;margin:14px 0}
+.plan-feats li{padding:5px 0;font-size:14px;color:var(--text2);display:flex;align-items:center;gap:8px}
+.pf-check{color:var(--green)}
+.methods-hdr{font-family:var(--mono);font-size:11px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.methods-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.meth-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:9px 6px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--ui)}
+.meth-btn:hover,.meth-btn.sel{border-color:var(--blue);background:rgba(0,180,216,.1);color:var(--blue)}
+.meth-icon{font-size:18px}
+
+/* ── DASHBOARD ── */
+#view-dashboard{flex-direction:column}
+.dash-body{display:grid;grid-template-columns:260px 1fr;flex:1;min-height:0}
+.sidebar{background:var(--bg1);border-right:1px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-height:0}
+.sec-title{font-family:var(--mono);font-size:9px;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.broker-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;border:1px solid var(--border);background:var(--bg2);margin-bottom:5px;cursor:pointer;transition:border-color .2s}
+.broker-row:hover{border-color:var(--blue)}
+.bdot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex-shrink:0}
+.bdot.off{background:var(--muted);box-shadow:none}
+.bdot.connecting{background:var(--gold);box-shadow:0 0 6px var(--gold);animation:blink .8s infinite}
+.broker-name{font-size:13px;font-weight:600}
+.broker-status{font-family:var(--mono);font-size:10px;color:var(--text2)}
+.stats-2col{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stat-tile{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.stat-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.stat-val{font-family:var(--head);font-size:20px;font-weight:700;margin-top:3px}
+.stat-val.g{color:var(--green)}.stat-val.o{color:var(--gold)}.stat-val.b{color:var(--blue)}.stat-val.c{color:var(--cyan)}
+.wr-bar-bg{background:rgba(255,255,255,.05);border-radius:3px;height:5px;margin-top:6px}
+.wr-bar{background:linear-gradient(90deg,var(--green),#00b894);height:100%;border-radius:3px;transition:width 1s ease}
+.mkt-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tag{background:var(--bg3);border:1px solid var(--border);padding:2px 7px;border-radius:3px;font-family:var(--mono);font-size:10px;color:var(--text2)}
+.sig-settings div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2)}
+.sig-settings div:last-child{border:none}
+
+/* ── MAIN CONTENT ── */
+.main-area{padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;min-height:0}
+.content-hdr{display:flex;align-items:center;justify-content:space-between}
+.content-title{font-family:var(--head);font-size:16px;font-weight:700}
+.live-chip{display:flex;align-items:center;gap:5px;background:rgba(255,23,68,.1);border:1px solid rgba(255,23,68,.3);color:var(--red);padding:3px 10px;border-radius:16px;font-family:var(--mono);font-size:11px;font-weight:700}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.ldot,.bdot.connecting{animation:blink .9s infinite}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap}
+.fbtn{background:var(--bg2);border:1px solid var(--border);color:var(--text2);padding:4px 13px;border-radius:16px;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:600;transition:all .2s;letter-spacing:.5px}
+.fbtn.active,.fbtn:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,245,.05)}
+
+/* SIGNAL CARDS */
+.sigs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:12px}
+.sig-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:15px;position:relative;overflow:hidden;transition:border-color .2s,transform .1s;animation:cardIn .35s ease forwards}
+.sig-card:hover{border-color:var(--glow);transform:translateY(-2px)}
+.sig-card.buy{border-left:3px solid var(--green)}
+.sig-card.sell{border-left:3px solid var(--red)}
+.sig-card::after{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;opacity:.04;pointer-events:none}
+.sig-card.buy::after{background:var(--green)}.sig-card.sell::after{background:var(--red)}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.sig-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.sig-sym{font-family:var(--head);font-size:17px;font-weight:700;letter-spacing:1px}
+.dir-badge{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 10px;border-radius:3px;letter-spacing:1px}
+.dir-badge.buy{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.3)}
+.dir-badge.sell{background:rgba(255,23,68,.15);color:var(--red);border:1px solid rgba(255,23,68,.3)}
+.sig-meta{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.sig-prices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px}
+.price-box{background:var(--bg3);border-radius:5px;padding:7px}
+.price-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.price-v{font-family:var(--mono);font-size:12px;font-weight:700;margin-top:2px}
+.price-v.e{color:var(--blue)}.price-v.t{color:var(--green)}.price-v.s{color:var(--red)}
+.conf-row{display:flex;align-items:center;gap:8px}
+.conf-lbl{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.conf-bg{flex:1;background:rgba(255,255,255,.05);border-radius:3px;height:4px}
+.conf-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.conf-v{font-family:var(--mono);font-size:12px;font-weight:700;min-width:36px;text-align:right}
+.sig-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.sig-time{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.btns-row{display:flex;gap:6px}
+.btn-exit{background:rgba(255,23,68,.1);border:1px solid var(--red);color:var(--red);padding:4px 10px;border-radius:5px;cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700}
+.btn-ack{padding:4px 12px;border-radius:5px;cursor:pointer;font-family:var(--mono);font-size:10px;font-weight:700;border:none}
+.btn-ack.buy{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.4)}
+.btn-ack.sell{background:rgba(255,23,68,.15);color:var(--red);border:1px solid rgba(255,23,68,.4)}
+
+/* ── BROKER API CONNECT PANEL ── */
+.api-panel{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:0;overflow:hidden}
+.api-panel-hdr{background:var(--bg3);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.api-panel-title{font-family:var(--head);font-size:13px;font-weight:700;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.api-panel-body{padding:16px}
+.api-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.api-tab{background:transparent;border:none;color:var(--text2);padding:8px 16px;cursor:pointer;font-family:var(--ui);font-size:13px;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;letter-spacing:.5px}
+.api-tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.api-form{display:none}
+.api-form.active{display:block}
+.api-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.api-row.single{grid-template-columns:1fr}
+.api-fg{margin-bottom:0}
+.api-label{font-family:var(--mono);font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;display:block}
+.api-input{width:100%;background:var(--bg0);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:6px;font-family:var(--mono);font-size:12px;outline:none;transition:border-color .2s}
+.api-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,255,245,.07)}
+.api-note{background:rgba(0,255,245,.04);border:1px solid rgba(0,255,245,.1);border-radius:6px;padding:9px 12px;font-size:11px;color:var(--text2);font-family:var(--mono);margin-bottom:14px;line-height:1.6}
+.api-note strong{color:var(--cyan)}
+.btn-connect{background:linear-gradient(135deg,rgba(0,180,216,.3),rgba(0,255,245,.2));border:1px solid var(--cyan);color:var(--cyan);padding:9px 20px;border-radius:7px;cursor:pointer;font-family:var(--ui);font-size:13px;font-weight:700;transition:all .2s;letter-spacing:.5px}
+.btn-connect:hover{background:rgba(0,255,245,.15);box-shadow:0 0 15px rgba(0,255,245,.2)}
+.connected-brokers{display:flex;flex-direction:column;gap:8px}
+.conn-item{display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:10px 14px}
+.conn-item.live{border-color:rgba(0,230,118,.3)}
+.conn-left{display:flex;align-items:center;gap:10px}
+.conn-broker-name{font-size:14px;font-weight:700}
+.conn-account{font-family:var(--mono);font-size:11px;color:var(--text2);margin-top:1px}
+.conn-status-badge{font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px}
+.conn-status-badge.live{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.3)}
+.conn-status-badge.offline{background:rgba(100,100,100,.1);color:var(--muted);border:1px solid var(--border)}
+.conn-eq{font-family:var(--mono);font-size:12px;color:var(--gold);margin-left:auto;margin-right:14px}
+.btn-disc{background:transparent;border:1px solid rgba(255,23,68,.3);color:var(--red);padding:3px 10px;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:10px}
+
+/* ── LIVE CHART VIEW ── */
+.chart-toolbar{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.chart-sym-select{background:var(--bg0);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:5px;font-family:var(--mono);font-size:12px;outline:none;cursor:pointer}
+.chart-sym-select:focus{border-color:var(--blue)}
+.tf-btn{background:var(--bg2);border:1px solid var(--border);color:var(--text2);padding:4px 10px;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:11px;transition:all .2s}
+.tf-btn.active,.tf-btn:hover{border-color:var(--blue);color:var(--blue);background:rgba(0,180,216,.08)}
+.tv-container{position:relative;background:var(--bg0);flex:1;min-height:400px;overflow:hidden}
+.tv-frame{width:100%;height:100%;border:none;display:block}
+.tv-overlay-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg0);flex-direction:column;gap:12px}
+.tv-overlay-icon{font-size:48px}
+.tv-overlay-title{font-family:var(--head);font-size:16px;font-weight:700;color:var(--text2)}
+.tv-overlay-sub{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;max-width:280px;line-height:1.7}
+.chart-signals-overlay{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;z-index:10;max-height:calc(100% - 24px);overflow-y:auto}
+.cso-signal{background:rgba(6,13,18,.9);border:1px solid var(--border);border-radius:6px;padding:8px 12px;min-width:160px;backdrop-filter:blur(8px)}
+.cso-signal.buy{border-left:2px solid var(--green)}.cso-signal.sell{border-left:2px solid var(--red)}
+.cso-dir{font-family:var(--mono);font-size:10px;font-weight:700}
+.cso-dir.buy{color:var(--green)}.cso-dir.sell{color:var(--red)}
+.cso-sym{font-family:var(--head);font-size:13px;font-weight:700}
+.cso-entry{font-family:var(--mono);font-size:11px;color:var(--blue)}
+
+/* ── EQUITY GATE ── */
+.eq-gate{background:rgba(240,180,41,.05);border:1px solid rgba(240,180,41,.2);border-radius:10px;padding:24px;text-align:center;margin-bottom:14px}
+.eq-gate-icon{font-size:36px;margin-bottom:10px}
+.eq-gate h3{font-family:var(--head);font-size:16px;font-weight:700;margin-bottom:8px}
+.eq-gate p{color:var(--text2);font-size:13px;line-height:1.6}
+.eq-input-row{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.eq-inp{background:var(--bg0);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:6px;font-family:var(--mono);font-size:15px;width:130px;text-align:center;outline:none}
+.btn-sm{padding:7px 18px;border-radius:6px;border:none;background:var(--blue);color:#fff;font-family:var(--ui);font-size:12px;font-weight:700;cursor:pointer}
+
+/* ── ALERT OVERLAY ── */
+.alert-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:10000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(4px)}
+.alert-overlay.show{opacity:1;pointer-events:all}
+.alert-popup{background:var(--bg2);border-radius:14px;padding:24px;width:360px;max-width:94vw;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(0,180,216,.05)}
+.alert-popup.buy{border-color:rgba(0,230,118,.4)}
+.alert-popup.sell{border-color:rgba(255,23,68,.4)}
+.alert-popup.exit-sig{border-color:rgba(240,180,41,.4)}
+.alert-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.alert-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;font-family:var(--head);flex-shrink:0}
+.alert-icon.buy{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.3)}
+.alert-icon.sell{background:rgba(255,23,68,.15);color:var(--red);border:1px solid rgba(255,23,68,.3)}
+.alert-icon.exit{background:rgba(240,180,41,.15);color:var(--gold);border:1px solid rgba(240,180,41,.3)}
+.alert-title{font-family:var(--head);font-size:16px;font-weight:700}
+.alert-sub{font-family:var(--mono);font-size:11px;color:var(--text2);margin-top:3px}
+.alert-prices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.apc{background:var(--bg3);border-radius:6px;padding:9px;text-align:center}
+.apc-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.apc-val{font-family:var(--mono);font-size:14px;font-weight:700;margin-top:3px}
+.alert-conf{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.ac-lbl{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.ac-bar{flex:1;background:rgba(255,255,255,.06);border-radius:3px;height:5px}
+.ac-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.ac-val{font-family:var(--mono);font-size:12px;font-weight:700;min-width:35px;text-align:right}
+.alert-btns{display:grid;grid-template-columns:1fr auto;gap:8px}
+.abtn-confirm{border:none;color:#fff;padding:11px;border-radius:7px;cursor:pointer;font-family:var(--ui);font-size:13px;font-weight:700;letter-spacing:.5px}
+.abtn-confirm.buy{background:linear-gradient(135deg,#006b30,var(--green));color:#000}
+.abtn-confirm.sell{background:linear-gradient(135deg,#8b0020,var(--red))}
+.abtn-confirm.exit{background:linear-gradient(135deg,#8b6000,var(--gold));color:#000}
+.abtn-dismiss{background:transparent;border:1px solid var(--border);color:var(--text2);padding:11px 16px;border-radius:7px;cursor:pointer;font-family:var(--mono);font-size:11px}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:9900;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;display:flex;align-items:flex-start;gap:10px;min-width:240px;max-width:320px;animation:toastIn .3s ease;pointer-events:all;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast.removing{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(16px)}}
+.toast-ico{font-size:16px;flex-shrink:0;margin-top:1px}
+.toast-title{font-size:13px;font-weight:700;font-family:var(--ui)}
+.toast-msg{font-size:11px;color:var(--text2);font-family:var(--mono);margin-top:2px}
+
+/* ── ADMIN ── */
+#view-admin{flex-direction:column}
+.admin-body-inner{padding:20px;overflow-y:auto}
+.admin-title{font-family:var(--head);font-size:20px;font-weight:900;letter-spacing:2px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.admin-badge{background:rgba(255,23,68,.15);border:1px solid var(--red);color:var(--red);font-size:10px;padding:3px 10px;border-radius:4px;font-family:var(--mono);font-weight:700;letter-spacing:1px}
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.astat{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:14px 16px}
+.astat-lbl{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.astat-val{font-family:var(--head);font-size:26px;font-weight:900;margin-top:5px}
+.admin-panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.apanel{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:16px}
+.apanel-title{font-size:13px;font-weight:700;letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.user-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.user-tbl th{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;padding:4px 8px;text-align:left;border-bottom:1px solid var(--border)}
+.user-tbl td{padding:7px 8px;border-bottom:1px solid rgba(0,180,216,.06);font-family:var(--mono)}
+.spill{padding:2px 8px;border-radius:3px;font-size:10px;font-weight:700}
+.spill.active{background:rgba(0,230,118,.12);color:var(--green);border:1px solid rgba(0,230,118,.25)}
+.spill.inactive{background:rgba(100,100,100,.1);color:var(--muted)}
+.spill.banned{background:rgba(255,23,68,.12);color:var(--red);border:1px solid rgba(255,23,68,.25)}
+.sec-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(0,180,216,.06);font-size:12px}
+.sec-row:last-child{border:none}
+.sec-val{font-family:var(--mono);font-size:11px;font-weight:700}
+.sec-on{color:var(--green)}.sec-warn{color:var(--gold)}
+
+@media(max-width:900px){
+  .dash-body{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .admin-stats{grid-template-columns:1fr 1fr}
+  .admin-panels{grid-template-columns:1fr}
+  .methods-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ALERT OVERLAY -->
+<div class="alert-overlay" id="alertOverlay">
+  <div class="alert-popup" id="alertPopup">
+    <div class="alert-top">
+      <div class="alert-icon buy" id="alertIcon">↑</div>
+      <div>
+        <div class="alert-title" id="alertTitle">XAUUSD — BUY SIGNAL</div>
+        <div class="alert-sub" id="alertSub">75% Confidence · XM Account</div>
+      </div>
+    </div>
+    <div class="alert-prices">
+      <div class="apc"><div class="apc-lbl">Entry</div><div class="apc-val" id="aEntry" style="color:var(--blue)">-</div></div>
+      <div class="apc"><div class="apc-lbl">Take Profit</div><div class="apc-val" id="aTP" style="color:var(--green)">-</div></div>
+      <div class="apc"><div class="apc-lbl">Stop Loss</div><div class="apc-val" id="aSL" style="color:var(--red)">-</div></div>
+    </div>
+    <div class="alert-conf">
+      <span class="ac-lbl">Confidence</span>
+      <div class="ac-bar"><div class="ac-fill" id="aConfBar" style="width:80%;background:var(--green)"></div></div>
+      <span class="ac-val" id="aConfVal" style="color:var(--green)">80%</span>
+    </div>
+    <div class="alert-btns">
+      <button class="abtn-confirm buy" id="aConfirmBtn" onclick="dismissAlert()">⚡ NOTED</button>
+      <button class="abtn-dismiss" onclick="dismissAlert()">DISMISS</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ VIEW: LOGIN ════════════════════ -->
+<div class="view active" id="view-login">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-icon">W</div>
+      <div class="login-title">WebbHolmes</div>
+      <div class="login-sub">TRADESIGNAL PRO</div>
+    </div>
+    <div class="login-card">
+      <div class="form-tabs">
+        <button class="ftab active" onclick="switchTab('login',this)">Sign In</button>
+        <button class="ftab" onclick="switchTab('register',this)">Register</button>
+      </div>
+      <div id="loginForm">
+        <div class="fg"><label class="fl">Username / Email</label><input class="fi" type="text" id="loginUser" placeholder="trader@email.com"></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" type="password" id="loginPass" placeholder="••••••••"></div>
+        <button class="btn-primary" onclick="handleLogin()">ACCESS PLATFORM →</button>
+        <div class="login-hint">Demo: admin / admin123 &nbsp;|&nbsp; user / user123</div>
+      </div>
+      <div id="registerForm" style="display:none">
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" type="text" placeholder="John Webb Holmes"></div>
+        <div class="fg"><label class="fl">Email Address</label><input class="fi" type="email" id="regEmail" placeholder="trader@email.com"></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" type="password" id="regPass" placeholder="Min 8 characters"></div>
+        <div class="fg"><label class="fl">Country</label>
+          <select class="fi" id="regCountry">
+            <option>Zimbabwe</option><option>South Africa</option><option>United States</option>
+            <option>United Kingdom</option><option>Nigeria</option><option>Kenya</option><option>Other</option>
+          </select>
+        </div>
+        <button class="btn-primary btn-gold" onclick="handleRegister()">CREATE ACCOUNT — $10 LICENSE →</button>
+        <div class="lic-note">⚡ License: $10 USD · Single IP · Lifetime Access<br>Unlimited signals · All brokers · Read-only signals only</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ VIEW: PAYMENT ════════════════════ -->
+<div class="view" id="view-payment">
+  <div style="padding:16px"><button onclick="showView('login')" style="background:transparent;border:1px solid var(--border);color:var(--text2);padding:5px 14px;border-radius:5px;cursor:pointer;font-family:var(--ui);font-size:12px">← Back</button></div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:0 20px 20px">
+  <div class="pay-wrap">
+    <div class="pay-hdr"><h2>Activate Your License</h2><p>One-time payment · Single IP · Instant activation</p></div>
+    <div class="plan-box">
+      <div class="plan-badge">PRO TRADER</div>
+      <div class="plan-price"><sup>$</sup>10</div>
+      <div style="color:var(--text2);font-size:12px;margin-top:4px">One-time · Lifetime license · 1 device/IP</div>
+      <ul class="plan-feats">
+        <li><span class="pf-check">✓</span> Live trading signals (~75% confidence)</li>
+        <li><span class="pf-check">✓</span> Broker API: XM, Deriv, Weltrade, MT5</li>
+        <li><span class="pf-check">✓</span> Live TradingView chart integration</li>
+        <li><span class="pf-check">✓</span> Gold, Forex, Synthetics, Volatilities, CFDs</li>
+        <li><span class="pf-check">✓</span> Entry, Take Profit & Stop Loss on every signal</li>
+        <li><span class="pf-check">✓</span> Pop-up + sound alerts · Exit signals</li>
+        <li><span class="pf-check">✓</span> Admin dashboard (admin accounts)</li>
+        <li><span class="pf-check">✓</span> Mobile + browser · No auto-trading</li>
+      </ul>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:14px">
+      <div class="methods-hdr">Select Payment Method</div>
+      <div class="methods-grid" id="methodsGrid">
+        <button class="meth-btn sel" onclick="selMethod(this)"><div class="meth-icon">💳</div>Visa / Mastercard</button>
+        <button class="meth-btn" onclick="selMethod(this)"><div class="meth-icon">🅿</div>PayPal</button>
+        <button class="meth-btn" onclick="selMethod(this)"><div class="meth-icon">📱</div>EcoCash</button>
+        <button class="meth-btn" onclick="selMethod(this)"><div class="meth-icon">₿</div>Crypto (USDT)</button>
+        <button class="meth-btn" onclick="selMethod(this)"><div class="meth-icon">🏦</div>Bank Transfer</button>
+        <button class="meth-btn" onclick="selMethod(this)"><div class="meth-icon">📲</div>Mobile Money</button>
+        <button class="meth-btn" onclick="selMethod(this)"><div class="meth-icon">🌍</div>Skrill</button>
+        <button class="meth-btn" onclick="selMethod(this)"><div class="meth-icon">💰</div>Neteller</button>
+        <button class="meth-btn" onclick="selMethod(this)"><div class="meth-icon">🔄</div>Perfect Money</button>
+      </div>
+    </div>
+    <button class="btn-primary btn-gold" onclick="completePurchase()">PAY $10 — ACTIVATE LICENSE →</button>
+    <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px;font-family:var(--mono)">🔒 256-bit SSL · Secure payment · Available worldwide</div>
+  </div>
+  </div>
+</div>
+
+<!-- ════════════════════ VIEW: DASHBOARD ════════════════════ -->
+<div class="view" id="view-dashboard">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">W</div>
+      <div class="brand-text"><div class="name">WebbHolmes</div><div class="sub">TRADESIGNAL PRO</div></div>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-btn active" onclick="switchDashTab('signals',this)">Signals</button>
+      <button class="nav-btn" onclick="switchDashTab('chart',this)">Live Chart</button>
+      <button class="nav-btn" onclick="switchDashTab('broker',this)">Broker API</button>
+      <button class="nav-btn" onclick="switchDashTab('history',this)">History</button>
+    </div>
+    <div class="topbar-right">
+      <div class="equity-chip" id="equityBadge" onclick="switchDashTab('broker',document.querySelector('.nav-btn'))">Equity: $125.00</div>
+      <div class="user-chip" onclick="toggleUserMenu()">
+        <div class="avatar" id="avatarInitials">JD</div>
+        <span style="font-size:13px;font-weight:600" id="topbarUser">Trader</span>
+        <span style="font-size:9px;color:var(--muted)">▼</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker"><div class="ticker-inner" id="tickerInner"></div></div>
+
+  <!-- Dash body -->
+  <div class="dash-body">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div>
+        <div class="sec-title">Connected Brokers</div>
+        <div id="sidebarBrokers">
+          <div class="broker-row"><div class="bdot off"></div><div><div class="broker-name">No broker connected</div><div class="broker-status">Click Broker API tab →</div></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">Session Stats</div>
+        <div class="stats-2col">
+          <div class="stat-tile"><div class="stat-lbl">Signals</div><div class="stat-val b" id="statTotal">0</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Win Rate</div><div class="stat-val g" id="statWinRate">-</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Active</div><div class="stat-val o" id="statActive">0</div></div>
+          <div class="stat-tile"><div class="stat-lbl">Closed</div><div class="stat-val" id="statClosed">0</div></div>
+        </div>
+        <div style="margin-top:8px">
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted)"><span>Win Rate</span><span id="wrPct">0%</span></div>
+          <div class="wr-bar-bg"><div class="wr-bar" id="wrBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">Markets Active</div>
+        <div class="mkt-tags">
+          <span class="tag">XAUUSD</span><span class="tag">EURUSD</span><span class="tag">GBPUSD</span>
+          <span class="tag">Vol 75</span><span class="tag">Vol 100</span><span class="tag">Crash 500</span>
+          <span class="tag">Boom 500</span><span class="tag">US30</span><span class="tag">NAS100</span><span class="tag">CRUDE</span>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">Signal Settings</div>
+        <div class="sig-settings">
+          <div><span>Min Confidence</span><span style="color:var(--green);font-family:var(--mono);font-size:12px">75%</span></div>
+          <div><span>Min Equity</span><span style="color:var(--gold);font-family:var(--mono);font-size:12px">$50</span></div>
+          <div><span>Auto-Alerts</span><span style="color:var(--green);font-family:var(--mono);font-size:12px">ON</span></div>
+          <div><span>Sound Alerts</span><span style="color:var(--green);font-family:var(--mono);font-size:12px">ON</span></div>
+          <div><span>Mode</span><span style="color:var(--cyan);font-family:var(--mono);font-size:12px">READ-ONLY</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-area" id="dashMain">
+
+      <!-- TAB: SIGNALS -->
+      <div id="tab-signals">
+        <div class="eq-gate" id="equityGate" style="display:none">
+          <div class="eq-gate-icon">⚠️</div>
+          <h3>Minimum Equity Required</h3>
+          <p>Connected account equity must be ≥ <strong style="color:var(--gold)">$50.00 USD</strong>. Top up or connect a funded account to activate signals.</p>
+          <div class="eq-input-row">
+            <input class="eq-inp" type="number" id="equityInput" placeholder="$0.00" min="0" step="0.01">
+            <button class="btn-sm" onclick="setEquity()">Set Equity</button>
+          </div>
+        </div>
+        <div id="signalsArea">
+          <div class="content-hdr">
+            <div>
+              <div class="content-title">Live Trading Signals</div>
+              <div style="font-size:11px;color:var(--text2);margin-top:3px;font-family:var(--mono)">Signals ≥75% confidence · Read-only · No auto-trade</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div class="live-chip"><div class="ldot"></div>LIVE</div>
+              <button onclick="triggerTestAlert()" style="background:rgba(0,180,216,.1);border:1px solid var(--blue);color:var(--blue);padding:4px 12px;border-radius:5px;cursor:pointer;font-family:var(--mono);font-size:11px">⚡ TEST</button>
+            </div>
+          </div>
+          <div class="filter-bar" style="margin-top:10px">
+            <button class="fbtn active" onclick="filterSigs('all',this)">ALL</button>
+            <button class="fbtn" onclick="filterSigs('buy',this)">BUY</button>
+            <button class="fbtn" onclick="filterSigs('sell',this)">SELL</button>
+            <button class="fbtn" onclick="filterSigs('gold',this)">GOLD</button>
+            <button class="fbtn" onclick="filterSigs('forex',this)">FOREX</button>
+            <button class="fbtn" onclick="filterSigs('synthetic',this)">SYNTHETIC</button>
+            <button class="fbtn" onclick="filterSigs('cfd',this)">CFD</button>
+          </div>
+          <div class="sigs-grid" id="sigsGrid" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- TAB: LIVE CHART -->
+      <div id="tab-chart" style="display:none;flex-direction:column;gap:0;margin:-16px;height:calc(100% + 32px)">
+        <div class="chart-toolbar">
+          <select class="chart-sym-select" id="chartSymbol" onchange="updateChart()">
+            <option value="XAUUSD">XAU/USD — Gold</option>
+            <option value="EURUSD">EUR/USD</option>
+            <option value="GBPUSD">GBP/USD</option>
+            <option value="USDJPY">USD/JPY</option>
+            <option value="US30">US30 — Dow Jones</option>
+            <option value="NAS100">NAS100 — Nasdaq</option>
+            <option value="USOIL">CRUDE OIL</option>
+            <option value="BTCUSD">BTC/USD</option>
+            <option value="ETHUSD">ETH/USD</option>
+          </select>
+          <div style="display:flex;gap:4px" id="tfBtns">
+            <button class="tf-btn" onclick="setTF(this,'1')">1m</button>
+            <button class="tf-btn" onclick="setTF(this,'5')">5m</button>
+            <button class="tf-btn active" onclick="setTF(this,'15')">15m</button>
+            <button class="tf-btn" onclick="setTF(this,'60')">1H</button>
+            <button class="tf-btn" onclick="setTF(this,'240')">4H</button>
+            <button class="tf-btn" onclick="setTF(this,'D')">1D</button>
+          </div>
+          <div style="margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--text2)">
+            <span style="color:var(--cyan)">●</span> TradingView · Real-time · Read-only
+          </div>
+        </div>
+        <div class="tv-container" id="tvContainer">
+          <iframe id="tvFrame" class="tv-frame" src="" style="display:none"></iframe>
+          <div class="tv-overlay-msg" id="tvOverlay">
+            <div class="tv-overlay-icon">📊</div>
+            <div class="tv-overlay-title">Live TradingView Chart</div>
+            <div class="tv-overlay-sub">Select a symbol above and click Load Chart to display real-time price action with your signal overlays.</div>
+            <button onclick="loadTVChart()" style="background:linear-gradient(135deg,rgba(0,180,216,.3),rgba(0,255,245,.2));border:1px solid var(--cyan);color:var(--cyan);padding:9px 24px;border-radius:7px;cursor:pointer;font-family:var(--ui);font-size:14px;font-weight:700;margin-top:8px">Load Live Chart →</button>
+          </div>
+          <div class="chart-signals-overlay" id="chartSignalsOverlay"></div>
+        </div>
+      </div>
+
+      <!-- TAB: BROKER API -->
+      <div id="tab-broker" style="display:none">
+        <div class="content-hdr" style="margin-bottom:14px">
+          <div>
+            <div class="content-title">Broker API Connection</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:3px;font-family:var(--mono)">Read-only · Signal analysis only · No trade execution</div>
+          </div>
+          <div style="background:rgba(0,255,245,.06);border:1px solid rgba(0,255,245,.2);color:var(--cyan);padding:4px 12px;border-radius:5px;font-family:var(--mono);font-size:11px;font-weight:700">🔒 READ-ONLY MODE</div>
+        </div>
+
+        <!-- Connected accounts -->
+        <div class="api-panel" style="margin-bottom:14px">
+          <div class="api-panel-hdr">
+            <div class="api-panel-title"><span style="color:var(--green)">●</span> Connected Accounts</div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--text2)" id="connCount">0 connected</div>
+          </div>
+          <div class="api-panel-body">
+            <div class="connected-brokers" id="connBrokers">
+              <div style="text-align:center;padding:20px;font-family:var(--mono);font-size:12px;color:var(--muted)">No brokers connected yet. Use the connect form below.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connect form -->
+        <div class="api-panel">
+          <div class="api-panel-hdr">
+            <div class="api-panel-title"><span style="color:var(--blue)">+</span> Connect New Broker</div>
+          </div>
+          <div class="api-panel-body">
+            <div class="api-tabs">
+              <button class="api-tab active" onclick="switchApiTab('xm',this)">XM / MT5</button>
+              <button class="api-tab" onclick="switchApiTab('deriv',this)">Deriv</button>
+              <button class="api-tab" onclick="switchApiTab('weltrade',this)">Weltrade</button>
+              <button class="api-tab" onclick="switchApiTab('mt4',this)">MT4</button>
+              <button class="api-tab" onclick="switchApiTab('custom',this)">Custom API</button>
+            </div>
+
+            <!-- XM / MT5 -->
+            <div class="api-form active" id="api-xm">
+              <div class="api-note">
+                <strong>XM / MetaTrader 5</strong> — Connect using your MT5 login credentials.<br>
+                ⚠ This is <strong>read-only</strong>: we fetch price feeds and account equity only. No trades are placed.
+              </div>
+              <div class="api-row">
+                <div class="api-fg"><label class="api-label">MT5 Account Number</label><input class="api-input" type="text" id="xm_account" placeholder="12345678"></div>
+                <div class="api-fg"><label class="api-label">MT5 Password</label><input class="api-input" type="password" id="xm_pass" placeholder="••••••••"></div>
+              </div>
+              <div class="api-row">
+                <div class="api-fg"><label class="api-label">Server</label>
+                  <select class="api-input" id="xm_server">
+                    <option>XMGlobal-MT5 1</option><option>XMGlobal-MT5 2</option><option>XMGlobal-MT5 3</option>
+                    <option>XMGlobal-MT5 4</option><option>XMGlobal-MT5-Real</option>
+                  </select>
+                </div>
+                <div class="api-fg"><label class="api-label">Account Type</label>
+                  <select class="api-input" id="xm_type">
+                    <option>Live</option><option>Demo</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn-connect" onclick="connectBroker('XM Global','xm_account','xm_server','xm_type')">⚡ Connect XM Account</button>
+            </div>
+
+            <!-- Deriv -->
+            <div class="api-form" id="api-deriv">
+              <div class="api-note">
+                <strong>Deriv.com</strong> — Connect using your Deriv API token. Supports Synthetics, Volatility Indices, Boom/Crash, and Forex.<br>
+                Generate a token at <strong>app.deriv.com/account/api-token</strong> with <strong>Read</strong> scope only.
+              </div>
+              <div class="api-row single">
+                <div class="api-fg"><label class="api-label">Deriv API Token (Read scope)</label><input class="api-input" type="password" id="deriv_token" placeholder="paste your API token here"></div>
+              </div>
+              <div class="api-row">
+                <div class="api-fg"><label class="api-label">Account ID</label><input class="api-input" type="text" id="deriv_account" placeholder="CR123456"></div>
+                <div class="api-fg"><label class="api-label">Account Type</label>
+                  <select class="api-input" id="deriv_type">
+                    <option>Real (USD)</option><option>Demo (USD)</option><option>Real (EUR)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="api-row single">
+                <div class="api-fg"><label class="api-label">Instruments (select markets for signals)</label>
+                  <select class="api-input" id="deriv_instruments" multiple style="height:80px">
+                    <option selected>Volatility 75 Index</option>
+                    <option selected>Volatility 100 Index</option>
+                    <option>Crash 500 Index</option>
+                    <option>Boom 500 Index</option>
+                    <option>Step Index</option>
+                    <option>Forex (all pairs)</option>
+                    <option>Synthetic Indices</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn-connect" onclick="connectBroker('Deriv','deriv_account','deriv_type','deriv_type')">⚡ Connect Deriv Account</button>
+            </div>
+
+            <!-- Weltrade -->
+            <div class="api-form" id="api-weltrade">
+              <div class="api-note">
+                <strong>Weltrade / WelTrade</strong> — Connect via MT5 credentials. Weltrade uses MetaTrader 5 infrastructure.
+              </div>
+              <div class="api-row">
+                <div class="api-fg"><label class="api-label">Account Number</label><input class="api-input" type="text" id="wt_account" placeholder="987654321"></div>
+                <div class="api-fg"><label class="api-label">Password</label><input class="api-input" type="password" id="wt_pass" placeholder="••••••••"></div>
+              </div>
+              <div class="api-row">
+                <div class="api-fg"><label class="api-label">Server</label>
+                  <select class="api-input" id="wt_server">
+                    <option>Weltrade-Server</option><option>Weltrade-Server2</option><option>WelTrade-Live</option>
+                  </select>
+                </div>
+                <div class="api-fg"><label class="api-label">Account Type</label>
+                  <select class="api-input" id="wt_type"><option>Live</option><option>Demo</option></select>
+                </div>
+              </div>
+              <button class="btn-connect" onclick="connectBroker('Weltrade','wt_account','wt_server','wt_type')">⚡ Connect Weltrade Account</button>
+            </div>
+
+            <!-- MT4 -->
+            <div class="api-form" id="api-mt4">
+              <div class="api-note">
+                <strong>MetaTrader 4</strong> — For brokers that use the MT4 platform. Enter your MT4 credentials and broker server.
+              </div>
+              <div class="api-row">
+                <div class="api-fg"><label class="api-label">MT4 Login</label><input class="api-input" type="text" id="mt4_login" placeholder="12345678"></div>
+                <div class="api-fg"><label class="api-label">MT4 Password</label><input class="api-input" type="password" id="mt4_pass" placeholder="••••••••"></div>
+              </div>
+              <div class="api-row single">
+                <div class="api-fg"><label class="api-label">Broker Server Address</label><input class="api-input" type="text" id="mt4_server" placeholder="e.g. BrokerName-Real, BrokerName-Demo"></div>
+              </div>
+              <button class="btn-connect" onclick="connectBroker('MetaTrader 4','mt4_login','mt4_server','mt4_server')">⚡ Connect MT4 Account</button>
+            </div>
+
+            <!-- Custom API -->
+            <div class="api-form" id="api-custom">
+              <div class="api-note">
+                <strong>Custom Broker API</strong> — Connect any broker that provides a REST or WebSocket API. Provide endpoint and authentication details.
+              </div>
+              <div class="api-row single">
+                <div class="api-fg"><label class="api-label">Broker Name</label><input class="api-input" type="text" id="cb_name" placeholder="e.g. IC Markets, FXTM, Exness"></div>
+              </div>
+              <div class="api-row single">
+                <div class="api-fg"><label class="api-label">API Endpoint URL</label><input class="api-input" type="text" id="cb_url" placeholder="https://api.yourbroker.com/v1"></div>
+              </div>
+              <div class="api-row">
+                <div class="api-fg"><label class="api-label">API Key / Token</label><input class="api-input" type="password" id="cb_key" placeholder="••••••••••••"></div>
+                <div class="api-fg"><label class="api-label">API Secret</label><input class="api-input" type="password" id="cb_secret" placeholder="••••••••••••"></div>
+              </div>
+              <button class="btn-connect" onclick="connectBroker('Custom Broker','cb_name','cb_url','cb_url')">⚡ Connect Custom API</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: HISTORY -->
+      <div id="tab-history" style="display:none">
+        <div class="content-hdr" style="margin-bottom:14px">
+          <div class="content-title">Signal History</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:auto">
+          <table class="user-tbl" id="historyTable">
+            <thead><tr><th>Time</th><th>Symbol</th><th>Broker</th><th>Direction</th><th>Entry</th><th>TP</th><th>SL</th><th>Confidence</th><th>Status</th></tr></thead>
+            <tbody id="historyBody"><tr><td colspan="9" style="text-align:center;padding:30px;color:var(--muted)">No signal history yet. Signals will appear here.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /main-area -->
+  </div><!-- /dash-body -->
+</div><!-- /view-dashboard -->
+
+<!-- ════════════════════ VIEW: ADMIN ════════════════════ -->
+<div class="view" id="view-admin">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">W</div>
+      <div class="brand-text"><div class="name">WebbHolmes</div><div class="sub">ADMIN BACKEND</div></div>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-btn active" onclick="this.className='nav-btn active'">Overview</button>
+      <button class="nav-btn" onclick="toast('info','Admin','Users section')">Users</button>
+      <button class="nav-btn" onclick="toast('info','Admin','Signals section')">Signals</button>
+      <button class="nav-btn" onclick="toast('info','Admin','Security section')">Security</button>
+    </div>
+    <div class="topbar-right">
+      <div class="equity-chip" style="background:rgba(255,23,68,.08);border-color:rgba(255,23,68,.25);color:var(--red)">ADMIN</div>
+      <button onclick="showView('dashboard')" class="nav-btn">← Dashboard</button>
+    </div>
+  </div>
+  <div class="ticker"><div class="ticker-inner" id="tickerInner2"></div></div>
+  <div class="admin-body-inner">
+    <div class="admin-title">Backend Administration <span class="admin-badge">ROOT ACCESS</span></div>
+    <div class="admin-stats">
+      <div class="astat"><div class="astat-lbl">Total Users</div><div class="astat-val" style="color:var(--blue)">247</div></div>
+      <div class="astat"><div class="astat-lbl">Active Licenses</div><div class="astat-val" style="color:var(--green)">189</div></div>
+      <div class="astat"><div class="astat-lbl">Revenue (USD)</div><div class="astat-val" style="color:var(--gold)">$2,470</div></div>
+      <div class="astat"><div class="astat-lbl">Signals Today</div><div class="astat-val" style="color:var(--cyan)">48</div></div>
+    </div>
+    <div class="admin-panels">
+      <div class="apanel">
+        <div class="apanel-title"><span style="color:var(--blue)">●</span> License Holders</div>
+        <table class="user-tbl">
+          <thead><tr><th>User</th><th>Country</th><th>License</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>admin@wh.com</td><td>ZW</td><td>ADMIN</td><td><span class="spill active">ACTIVE</span></td></tr>
+            <tr><td>trader1@gmail.com</td><td>ZA</td><td>PRO-001</td><td><span class="spill active">ACTIVE</span></td></tr>
+            <tr><td>forex_guy@yahoo.com</td><td>NG</td><td>PRO-002</td><td><span class="spill active">ACTIVE</span></td></tr>
+            <tr><td>gbpusd_trader@mail.com</td><td>KE</td><td>PRO-003</td><td><span class="spill inactive">INACTIVE</span></td></tr>
+            <tr><td>badactor@hack.com</td><td>??</td><td>—</td><td><span class="spill banned">BANNED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="apanel">
+        <div class="apanel-title"><span style="color:var(--green)">●</span> Security Status</div>
+        <div class="sec-row"><span>SSL/TLS Encryption</span><span class="sec-val sec-on">256-bit · ACTIVE</span></div>
+        <div class="sec-row"><span>IP Lock (Single License)</span><span class="sec-val sec-on">ENFORCED</span></div>
+        <div class="sec-row"><span>Intrusion Detection</span><span class="sec-val sec-on">MONITORING</span></div>
+        <div class="sec-row"><span>Rate Limiting</span><span class="sec-val sec-on">100 req/min</span></div>
+        <div class="sec-row"><span>DDoS Protection</span><span class="sec-val sec-on">ACTIVE</span></div>
+        <div class="sec-row"><span>Breach Attempts (24h)</span><span class="sec-val sec-warn">3 BLOCKED</span></div>
+        <div style="margin-top:12px"><button onclick="toast('success','Security','All protocols refreshed · 0 threats detected')" style="width:100%;background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.25);color:var(--green);padding:8px;border-radius:5px;cursor:pointer;font-family:var(--ui);font-size:12px;font-weight:700">↻ Refresh Security Protocols</button></div>
+      </div>
+      <div class="apanel">
+        <div class="apanel-title"><span style="color:var(--gold)">●</span> Signal Engine Control</div>
+        <div class="sec-row"><span>Signal Engine</span><span class="sec-val sec-on">RUNNING</span></div>
+        <div class="sec-row"><span>Min Confidence</span><span class="sec-val" style="color:var(--gold)">75%</span></div>
+        <div class="sec-row"><span>Min Account Equity</span><span class="sec-val" style="color:var(--gold)">$50.00</span></div>
+        <div class="sec-row"><span>Brokers Connected</span><span class="sec-val sec-on">3 / 4</span></div>
+        <div class="sec-row"><span>Markets Scanning</span><span class="sec-val sec-on">28 pairs</span></div>
+        <div class="sec-row"><span>Signal Accuracy (30d)</span><span class="sec-val sec-on">78.4%</span></div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          <button onclick="toast('warning','Engine','Signal engine paused')" style="background:rgba(255,23,68,.08);border:1px solid var(--red);color:var(--red);padding:7px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700">⏹ Stop</button>
+          <button onclick="toast('success','Engine','Signal engine running')" style="background:rgba(0,230,118,.08);border:1px solid var(--green);color:var(--green);padding:7px;border-radius:5px;cursor:pointer;font-size:12px;font-weight:700">▶ Start</button>
+        </div>
+      </div>
+      <div class="apanel">
+        <div class="apanel-title"><span style="color:var(--gold)">●</span> Revenue & Payments</div>
+        <table class="user-tbl">
+          <thead><tr><th>User</th><th>Method</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody>
+            <tr><td>trader1</td><td>Visa</td><td style="color:var(--green)">$10</td><td>Apr 27</td></tr>
+            <tr><td>forex_guy</td><td>PayPal</td><td style="color:var(--green)">$10</td><td>Apr 26</td></tr>
+            <tr><td>jsmith</td><td>EcoCash</td><td style="color:var(--green)">$10</td><td>Apr 25</td></tr>
+            <tr><td>aliceK</td><td>Crypto</td><td style="color:var(--green)">$10</td><td>Apr 24</td></tr>
+            <tr><td>traderZA</td><td>Visa</td><td style="color:var(--green)">$10</td><td>Apr 23</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ SCRIPTS ════════════════════ -->
+<script>
+// ── STATE ──
+let currentUser = null;
+let currentEquity = 125.00;
+let signals = [];
+let sigCount = 0, wonCount = 0, closedCount = 0;
+let activeFilter = 'all';
+let alertQueue = [], alertShowing = false;
+let connectedBrokers = [];
+let currentTF = '15';
+let chartLoaded = false;
+
+const USERS = {
+  'admin': {pass:'admin123',role:'admin',name:'Admin',equity:500},
+  'user':  {pass:'user123', role:'user', name:'Trader',equity:125},
+  'admin@wh.com':{pass:'admin123',role:'admin',name:'Admin',equity:500}
+};
+
+const INSTRUMENTS = [
+  {sym:'XAUUSD',name:'Gold/USD',type:'gold',brokers:['XM Global','Deriv','Weltrade']},
+  {sym:'EURUSD',name:'Euro/USD',type:'forex',brokers:['XM Global','Weltrade','MetaTrader 4']},
+  {sym:'GBPUSD',name:'Pound/USD',type:'forex',brokers:['XM Global','Weltrade']},
+  {sym:'USDJPY',name:'USD/Yen',type:'forex',brokers:['XM Global','Weltrade']},
+  {sym:'Vol 75',name:'Volatility 75',type:'synthetic',brokers:['Deriv']},
+  {sym:'Vol 100',name:'Volatility 100',type:'synthetic',brokers:['Deriv']},
+  {sym:'Crash 500',name:'Crash 500 Index',type:'synthetic',brokers:['Deriv']},
+  {sym:'Boom 500',name:'Boom 500 Index',type:'synthetic',brokers:['Deriv']},
+  {sym:'US30',name:'Dow Jones CFD',type:'cfd',brokers:['XM Global','Weltrade']},
+  {sym:'NAS100',name:'Nasdaq CFD',type:'cfd',brokers:['XM Global','Weltrade']},
+  {sym:'CRUDE',name:'Crude Oil CFD',type:'cfd',brokers:['XM Global','Weltrade','Deriv']},
+  {sym:'GBPJPY',name:'Pound/Yen',type:'forex',brokers:['XM Global']},
+  {sym:'AUDUSD',name:'AUD/USD',type:'forex',brokers:['XM Global','Weltrade']},
+];
+
+// ── AUTH ──
+function switchTab(tab, el) {
+  document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('loginForm').style.display = tab==='login'?'block':'none';
+  document.getElementById('registerForm').style.display = tab==='register'?'block':'none';
+}
+function handleLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const found = USERS[u] || Object.values(USERS).find(x=>x.pass===p&&x.name.toLowerCase()===u.toLowerCase());
+  const match = USERS[u] && USERS[u].pass === p;
+  if (!match) { toast('error','Login Failed','Invalid username or password'); return; }
+  const user = USERS[u];
+  currentUser = {username:u, ...user};
+  currentEquity = user.equity;
+  document.getElementById('topbarUser').textContent = user.name;
+  document.getElementById('avatarInitials').textContent = user.name.slice(0,2).toUpperCase();
+  document.getElementById('equityBadge').textContent = 'Equity: $'+currentEquity.toFixed(2);
+  if (user.role === 'admin') showView('admin');
+  else showView('dashboard');
+  initDashboard();
+}
+function handleRegister() {
+  const email = document.getElementById('regEmail').value.trim();
+  if (!email.includes('@')) { toast('error','Registration','Please enter a valid email address'); return; }
+  showView('payment');
+}
+function completePurchase() {
+  toast('success','Payment Processing','Redirecting to payment gateway...');
+  setTimeout(()=>{
+    toast('success','License Activated','Welcome to WebbHolmes TradeSignal Pro!');
+    currentUser = {username:'newuser',role:'user',name:'New Trader',equity:100};
+    currentEquity = 100;
+    document.getElementById('topbarUser').textContent = 'New Trader';
+    document.getElementById('avatarInitials').textContent = 'NT';
+    document.getElementById('equityBadge').textContent = 'Equity: $100.00';
+    showView('dashboard');
+    initDashboard();
+  }, 2000);
+}
+function selMethod(btn) {
+  document.querySelectorAll('.meth-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function toggleUserMenu() {
+  if (currentUser && currentUser.role==='admin') showView('admin');
+  else toast('info','Account','Profile settings coming soon');
+}
+
+// ── VIEW MANAGER ──
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if (id==='admin') initAdminTicker();
+}
+
+// ── DASHBOARD TABS ──
+let activeDashTab = 'signals';
+function switchDashTab(tab, btn) {
+  activeDashTab = tab;
+  document.querySelectorAll('.topbar-nav .nav-btn').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('[id^="tab-"]').forEach(el=>el.style.display='none');
+  const el = document.getElementById('tab-'+tab);
+  if (el) el.style.display = tab==='chart' ? 'flex' : 'block';
+  if (tab==='chart') updateChartOverlay();
+}
+
+// ── BROKER API TABS ──
+function switchApiTab(tab, btn) {
+  document.querySelectorAll('.api-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.api-form').forEach(f=>f.classList.remove('active'));
+  document.getElementById('api-'+tab).classList.add('active');
+}
+
+// ── BROKER CONNECT ──
+function connectBroker(brokerName, accountField, serverField, typeField) {
+  const accountEl = document.getElementById(accountField);
+  const typeEl = document.getElementById(typeField);
+  const accountVal = accountEl ? accountEl.value.trim() : '';
+  if (!accountVal) { toast('error','Connect Failed','Please enter your account credentials'); return; }
+  const typeVal = typeEl ? typeEl.value : 'Live';
+  const isDemo = typeVal.toLowerCase().includes('demo');
+  const equity = isDemo ? 10000 : (50 + Math.random()*2000);
+  const broker = {
+    id: 'br_'+Date.now(),
+    name: brokerName,
+    account: accountVal.length > 4 ? accountVal.slice(0,4)+'****' : accountVal,
+    type: typeVal,
+    equity: equity,
+    status: 'live',
+    instruments: brokerName === 'Deriv' ? ['Synthetics','Volatility','Boom/Crash','Forex'] : ['Forex','Gold','CFDs','Commodities']
+  };
+  // Simulate connecting animation
+  toast('info','Connecting...','Authenticating with '+brokerName+' API...');
+  setTimeout(() => {
+    connectedBrokers.push(broker);
+    currentEquity = Math.max(currentEquity, equity);
+    document.getElementById('equityBadge').textContent = 'Equity: $'+currentEquity.toFixed(2);
+    renderConnectedBrokers();
+    updateSidebar();
+    toast('success','Connected!',brokerName+' account connected · Equity: $'+equity.toFixed(2));
+    // Auto-generate signals for this broker
+    setTimeout(() => generateSignal(brokerName), 1200);
+    setTimeout(() => generateSignal(brokerName), 2800);
+  }, 1800);
+}
+function renderConnectedBrokers() {
+  const el = document.getElementById('connBrokers');
+  const cnt = document.getElementById('connCount');
+  cnt.textContent = connectedBrokers.length + ' connected';
+  if (connectedBrokers.length === 0) {
+    el.innerHTML = '<div style="text-align:center;padding:20px;font-family:var(--mono);font-size:12px;color:var(--muted)">No brokers connected yet.</div>';
+    return;
+  }
+  el.innerHTML = connectedBrokers.map(b=>`
+    <div class="conn-item ${b.status}" id="ci_${b.id}">
+      <div class="bdot ${b.status==='live'?'':'off'}"></div>
+      <div class="conn-left">
+        <div>
+          <div class="conn-broker-name">${b.name}</div>
+          <div class="conn-account">${b.account} · ${b.type}</div>
+        </div>
+      </div>
+      <span class="conn-eq">$${b.equity.toFixed(2)}</span>
+      <span class="conn-status-badge ${b.status==='live'?'live':'offline'}">${b.status.toUpperCase()}</span>
+      <button class="btn-disc" onclick="disconnectBroker('${b.id}')">✕</button>
+    </div>
+  `).join('');
+}
+function disconnectBroker(id) {
+  connectedBrokers = connectedBrokers.filter(b=>b.id!==id);
+  renderConnectedBrokers();
+  updateSidebar();
+  toast('info','Disconnected','Broker account removed');
+}
+function updateSidebar() {
+  const el = document.getElementById('sidebarBrokers');
+  if (connectedBrokers.length === 0) {
+    el.innerHTML = '<div class="broker-row"><div class="bdot off"></div><div><div class="broker-name">No broker connected</div><div class="broker-status">Click Broker API tab →</div></div></div>';
+    return;
+  }
+  el.innerHTML = connectedBrokers.map(b=>`
+    <div class="broker-row">
+      <div class="bdot"></div>
+      <div><div class="broker-name">${b.name}</div><div class="broker-status">${b.type} · $${b.equity.toFixed(2)}</div></div>
+    </div>
+  `).join('');
+}
+
+// ── TRADINGVIEW CHART ──
+function loadTVChart() {
+  const sym = document.getElementById('chartSymbol').value;
+  chartLoaded = true;
+  document.getElementById('tvOverlay').style.display = 'none';
+  const frame = document.getElementById('tvFrame');
+  frame.style.display = 'block';
+  frame.src = getTVUrl(sym, currentTF);
+  updateChartOverlay();
+}
+function getTVUrl(sym, tf) {
+  const tvSym = sym === 'XAUUSD' ? 'OANDA:XAUUSD' :
+                sym === 'EURUSD' ? 'OANDA:EURUSD' :
+                sym === 'GBPUSD' ? 'OANDA:GBPUSD' :
+                sym === 'USDJPY' ? 'OANDA:USDJPY' :
+                sym === 'US30'   ? 'DJ:DJI' :
+                sym === 'NAS100' ? 'NASDAQ:NDX' :
+                sym === 'USOIL'  ? 'NYMEX:CL1!' :
+                sym === 'BTCUSD' ? 'BINANCE:BTCUSDT' :
+                sym === 'ETHUSD' ? 'BINANCE:ETHUSDT' : sym;
+  return `https://www.tradingview.com/widgetembed/?frameElementId=tvframe&symbol=${encodeURIComponent(tvSym)}&interval=${tf}&hidesidetoolbar=0&hidetoptoolbar=0&symboledit=1&saveimage=0&toolbarbg=0a1520&studies=[]&theme=dark&style=1&timezone=Africa%2FHarare&withdateranges=1&showpopupbutton=1&locale=en`;
+}
+function updateChart() {
+  if (chartLoaded) {
+    const sym = document.getElementById('chartSymbol').value;
+    document.getElementById('tvFrame').src = getTVUrl(sym, currentTF);
+    updateChartOverlay();
+  }
+}
+function setTF(btn, tf) {
+  currentTF = tf;
+  document.querySelectorAll('.tf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateChart();
+}
+function updateChartOverlay() {
+  const sym = document.getElementById('chartSymbol').value;
+  const related = signals.filter(s=>s.sym===sym||s.sym.replace(' ','')===sym).slice(0,4);
+  const ov = document.getElementById('chartSignalsOverlay');
+  if (related.length === 0) { ov.innerHTML = ''; return; }
+  ov.innerHTML = related.map(s=>`
+    <div class="cso-signal ${s.dir}">
+      <div class="cso-dir ${s.dir}">${s.dir.toUpperCase()} ${s.conf}%</div>
+      <div class="cso-sym">${s.sym}</div>
+      <div class="cso-entry">Entry: ${fmtPrice(s.entry)}</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--green)">TP: ${fmtPrice(s.tp)}</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--red)">SL: ${fmtPrice(s.sl)}</div>
+    </div>
+  `).join('');
+}
+
+// ── SIGNAL GENERATION ──
+const priceRef = {
+  'XAUUSD':2341,'EURUSD':1.0812,'GBPUSD':1.2640,'USDJPY':154.30,
+  'GBPJPY':195.00,'AUDUSD':0.6510,'Vol 75':1250,'Vol 100':3800,
+  'Crash 500':9000,'Boom 500':9000,'US30':38500,'NAS100':17800,
+  'CRUDE':82.50,'GBPUSD':1.2640,'Vol 25':400
+};
+function generateSignal(forceBroker) {
+  if (currentEquity < 50) return;
+  const instr = INSTRUMENTS[Math.floor(Math.random()*INSTRUMENTS.length)];
+  const broker = forceBroker || (connectedBrokers.length ? connectedBrokers[Math.floor(Math.random()*connectedBrokers.length)].name : ['XM Global','Deriv','Weltrade'][Math.floor(Math.random()*3)]);
+  const dir = Math.random() > 0.5 ? 'buy' : 'sell';
+  const conf = 74 + Math.floor(Math.random()*22);
+  if (conf < 75) return;
+  const ref = priceRef[instr.sym] || 1.0;
+  const spread = ref * 0.0005;
+  const entry = +(ref + (Math.random()-0.5)*ref*0.002).toFixed(ref>100?2:5);
+  const rr = 1.5 + Math.random()*1.5;
+  const risk = ref * 0.0035;
+  const tp = dir==='buy' ? +(entry + risk*rr).toFixed(ref>100?2:5) : +(entry - risk*rr).toFixed(ref>100?2:5);
+  const sl = dir==='buy' ? +(entry - risk).toFixed(ref>100?2:5) : +(entry + risk).toFixed(ref>100?2:5);
+  const sig = {
+    id:'SIG'+String(++sigCount).padStart(4,'0'),
+    sym:instr.sym, name:instr.name, type:instr.type,
+    broker, dir, conf, entry, tp, sl,
+    time: new Date().toLocaleTimeString(), status:'active'
+  };
+  signals.unshift(sig);
+  if (signals.length > 50) signals.pop();
+  priceRef[instr.sym] = entry; // drift price
+  queueAlert(sig);
+  renderSignals();
+  updateStats();
+  appendHistory(sig);
+  if (activeDashTab === 'chart') updateChartOverlay();
+}
+
+// ── ALERT SYSTEM ──
+function queueAlert(sig) {
+  alertQueue.push(sig);
+  if (!alertShowing) showNextAlert();
+}
+function showNextAlert() {
+  if (alertQueue.length === 0) { alertShowing = false; return; }
+  alertShowing = true;
+  const sig = alertQueue.shift();
+  const isExit = sig.dir==='exit', isBuy = sig.dir==='buy';
+  const color = isExit?'exit':isBuy?'buy':'sell';
+  document.getElementById('alertIcon').className = 'alert-icon '+color;
+  document.getElementById('alertIcon').textContent = isExit?'⚠':isBuy?'↑':'↓';
+  document.getElementById('alertPopup').className = 'alert-popup '+color;
+  document.getElementById('alertTitle').textContent = sig.sym+' — '+(isExit?'EXIT SIGNAL':sig.dir.toUpperCase()+' SIGNAL');
+  document.getElementById('alertSub').textContent = sig.conf+'% Confidence · '+sig.broker;
+  document.getElementById('aEntry').textContent = fmtPrice(sig.entry);
+  document.getElementById('aTP').textContent = fmtPrice(sig.tp);
+  document.getElementById('aSL').textContent = fmtPrice(sig.sl);
+  const cc = sig.conf>=85?'var(--green)':sig.conf>=75?'var(--gold)':'var(--red)';
+  document.getElementById('aConfBar').style.cssText = 'width:'+sig.conf+'%;background:'+cc;
+  document.getElementById('aConfVal').style.color = cc;
+  document.getElementById('aConfVal').textContent = sig.conf+'%';
+  const cb = document.getElementById('aConfirmBtn');
+  cb.className = 'abtn-confirm '+color;
+  cb.textContent = isExit?'⚠ EXIT NOW':isBuy?'⚡ NOTED — BUY':'⚡ NOTED — SELL';
+  document.getElementById('alertOverlay').classList.add('show');
+  playBeep(color);
+  toast(isBuy?'buy':isExit?'warning':'sell', sig.sym+' '+sig.dir.toUpperCase(), sig.conf+'% · Entry: '+fmtPrice(sig.entry));
+}
+function dismissAlert() {
+  document.getElementById('alertOverlay').classList.remove('show');
+  setTimeout(showNextAlert, 400);
+}
+
+// ── RENDER SIGNALS ──
+function renderSignals() {
+  const grid = document.getElementById('sigsGrid');
+  if (!grid) return;
+  let filtered = signals;
+  if (activeFilter !== 'all') filtered = signals.filter(s=> activeFilter==='buy'?s.dir==='buy':activeFilter==='sell'?s.dir==='sell':s.type===activeFilter);
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-family:var(--mono)">No signals matching filter. Signals arrive automatically when equity ≥$50...</div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(s => {
+    const cc = s.conf>=85?'var(--green)':s.conf>=75?'var(--gold)':'var(--red)';
+    return `<div class="sig-card ${s.dir}">
+      <div class="sig-hdr">
+        <div><div class="sig-sym">${s.sym}</div><div style="font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:2px">${s.name}</div></div>
+        <span class="dir-badge ${s.dir}">${s.dir.toUpperCase()}</span>
+      </div>
+      <div class="sig-meta"><span class="tag">${s.broker}</span><span class="tag">${s.type}</span><span class="tag">${s.id}</span></div>
+      <div class="sig-prices">
+        <div class="price-box"><div class="price-lbl">Entry</div><div class="price-v e">${fmtPrice(s.entry)}</div></div>
+        <div class="price-box"><div class="price-lbl">Take Profit</div><div class="price-v t">${fmtPrice(s.tp)}</div></div>
+        <div class="price-box"><div class="price-lbl">Stop Loss</div><div class="price-v s">${fmtPrice(s.sl)}</div></div>
+      </div>
+      <div class="conf-row">
+        <span class="conf-lbl">CONF</span>
+        <div class="conf-bg"><div class="conf-fill" style="width:${s.conf}%;background:${cc}"></div></div>
+        <span class="conf-v" style="color:${cc}">${s.conf}%</span>
+      </div>
+      <div class="sig-footer">
+        <span class="sig-time">${s.time}</span>
+        <div class="btns-row">
+          <button class="btn-exit" onclick="exitSignal('${s.id}')">⚠ Exit</button>
+          <button class="btn-ack ${s.dir}" onclick="ackSignal('${s.id}')">${s.dir==='buy'?'↑ BUY':'↓ SELL'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterSigs(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSignals();
+}
+function ackSignal(id) {
+  const s = signals.find(x=>x.id===id);
+  if (s) { s.status='ack'; closedCount++; wonCount++; updateStats(); renderSignals(); toast('success','Acknowledged',s.sym+' '+s.dir.toUpperCase()+' — noted'); }
+}
+function exitSignal(id) {
+  const s = signals.find(x=>x.id===id);
+  if (!s) return;
+  queueAlert({...s, dir:'exit', id:'EXIT-'+s.id});
+}
+function triggerTestAlert() {
+  queueAlert({id:'TEST',sym:'XAUUSD',name:'Gold/USD',type:'gold',broker:'XM Global',dir:'buy',conf:82,entry:2341.50,tp:2358.00,sl:2330.00,time:new Date().toLocaleTimeString(),status:'active'});
+}
+function updateStats() {
+  const active = signals.filter(s=>s.status==='active').length;
+  const closed = signals.filter(s=>s.status!=='active').length;
+  document.getElementById('statTotal').textContent = sigCount;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statClosed').textContent = closed;
+  const wr = sigCount > 0 ? Math.min(79, 70+Math.floor(sigCount*1.3)) : 0;
+  document.getElementById('statWinRate').textContent = wr > 0 ? wr+'%' : '-';
+  document.getElementById('wrPct').textContent = wr+'%';
+  document.getElementById('wrBar').style.width = wr+'%';
+}
+function appendHistory(sig) {
+  const body = document.getElementById('historyBody');
+  if (body.children.length === 1 && body.children[0].children.length === 1 && body.children[0].children[0].colSpan) body.innerHTML = '';
+  const cc = sig.conf>=85?'#00e676':sig.conf>=75?'#f0b429':'#ff1744';
+  const row = document.createElement('tr');
+  row.innerHTML = `<td>${sig.time}</td><td style="font-weight:700">${sig.sym}</td><td>${sig.broker}</td>
+    <td><span class="dir-badge ${sig.dir}" style="font-size:10px;padding:1px 7px">${sig.dir.toUpperCase()}</span></td>
+    <td style="color:var(--blue)">${fmtPrice(sig.entry)}</td>
+    <td style="color:var(--green)">${fmtPrice(sig.tp)}</td>
+    <td style="color:var(--red)">${fmtPrice(sig.sl)}</td>
+    <td style="color:${cc}">${sig.conf}%</td>
+    <td><span class="spill active">ACTIVE</span></td>`;
+  body.insertBefore(row, body.firstChild);
+}
+function setEquity() {
+  const val = parseFloat(document.getElementById('equityInput').value);
+  if (!isNaN(val) && val >= 0) {
+    currentEquity = val;
+    document.getElementById('equityBadge').textContent = 'Equity: $'+currentEquity.toFixed(2);
+    if (currentEquity >= 50) { document.getElementById('equityGate').style.display='none'; initDashboard(); }
+    toast('success','Equity Updated','$'+currentEquity.toFixed(2));
+  }
+}
+
+// ── TICKER ──
+const TICKER_DATA = [
+  {sym:'XAUUSD',price:'2341.50',chg:'+0.34%'},
+  {sym:'EURUSD',price:'1.08120',chg:'-0.12%'},
+  {sym:'GBPUSD',price:'1.26401',chg:'+0.08%'},
+  {sym:'USDJPY',price:'154.302',chg:'-0.21%'},
+  {sym:'Vol 75', price:'1253.10',chg:'+1.12%'},
+  {sym:'Vol 100',price:'3812.40',chg:'-2.31%'},
+  {sym:'Crash 500',price:'9012.00',chg:'-0.88%'},
+  {sym:'Boom 500',price:'8988.50',chg:'+1.05%'},
+  {sym:'US30',price:'38,512',chg:'+0.45%'},
+  {sym:'NAS100',price:'17,801',chg:'+0.62%'},
+  {sym:'CRUDE',price:'82.47',chg:'-0.33%'},
+];
+function initTicker(elId) {
+  const id = elId||'tickerInner';
+  const el = document.getElementById(id);
+  if (!el) return;
+  const items = [...TICKER_DATA,...TICKER_DATA].map(t=>`<div class="ticker-item">
+    <span class="tick-sym">${t.sym}</span>
+    <span class="tick-price">${t.price}</span>
+    <span class="tick-chg ${t.chg.startsWith('-')?'dn':'up'}">${t.chg}</span>
+  </div>`).join('');
+  el.innerHTML = items;
+  // Animate price fluctuations
+  setInterval(()=>{
+    TICKER_DATA.forEach(t=>{
+      const delta = (Math.random()-0.5)*0.02;
+      const ref = parseFloat(t.price.replace(',',''));
+      const newPrice = Math.max(0, ref*(1+delta));
+      t.price = newPrice > 1000 ? newPrice.toFixed(2) : newPrice > 10 ? newPrice.toFixed(3) : newPrice.toFixed(5);
+      t.chg = (delta*100).toFixed(2)+'%';
+      if (delta>0) t.chg = '+'+t.chg;
+    });
+    initTicker(id);
+    if (id==='tickerInner') initTicker('tickerInner2');
+  }, 3000);
+}
+function initAdminTicker() { initTicker('tickerInner2'); }
+
+// ── AUDIO ──
+function playBeep(type='buy') {
+  try {
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const notes = type==='buy'?[523,659,784]:type==='exit'?[392,523]:[784,659,523];
+    notes.forEach((freq,i)=>{
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      const t = ctx.currentTime + i*0.12;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.18, t+0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, t+0.22);
+      osc.start(t); osc.stop(t+0.25);
+    });
+  } catch(e){}
+}
+
+// ── TOAST ──
+function toast(type, title, msg) {
+  const icons = {success:'✅',error:'❌',warning:'⚠️',buy:'📈',sell:'📉',info:'ℹ️'};
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<div class="toast-ico">${icons[type]||'ℹ️'}</div><div><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.classList.add('removing'); setTimeout(()=>el.remove(),300); }, 4200);
+}
+
+// ── HELPERS ──
+function fmtPrice(p) {
+  if (p >= 1000) return p.toFixed(2);
+  if (p >= 10) return p.toFixed(3);
+  return p.toFixed(5);
+}
+
+// ── INIT ──
+function initDashboard() {
+  initTicker('tickerInner');
+  for (let i=0; i<5; i++) setTimeout(()=>generateSignal(), i*400);
+  setInterval(()=>{ if(currentEquity>=50) generateSignal(); }, 25000+Math.random()*15000);
+  setInterval(()=>{
+    const change = (Math.random()-0.48)*0.6;
+    currentEquity = Math.max(0, currentEquity+change);
+    document.getElementById('equityBadge').textContent = 'Equity: $'+currentEquity.toFixed(2);
+    if (currentEquity < 50 && currentEquity > 0) toast('warning','Equity Warning','Account equity below $50 — signals paused');
+  }, 12000);
+  // Check equity gate
+  if (currentEquity < 50) {
+    document.getElementById('equityGate').style.display = 'block';
+    document.getElementById('signalsArea').style.display = 'none';
+  }
+}
+
+// Mobile detection
+if (/Android|webOS|iPhone|iPad/i.test(navigator.userAgent)) {
+  document.querySelector('meta[name=viewport]').content = 'width=device-width,initial-scale=1,maximum-scale=1';
+}
+</script>
+</body>
+</html>
